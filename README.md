@@ -197,41 +197,4 @@ QDRANT_URL=http://localhost:6333
 MODEL_NAME=sentence-transformers/all-MiniLM-L6-v2
 ```
 
-## 🧪 Testing
 
-```bash
-# Test backend health
-curl http://localhost:8080/health
-
-# Test embedding service
-curl -X POST http://localhost:5001/embed \
-  -H "Content-Type: application/json" \
-  -d '{"text":"sample text to embed"}'
-
-# Test chat functionality
-npm test  # Run from backend directory
-```
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/new-feature`
-3. Commit changes: `git commit -am 'Add new feature'`
-4. Push to branch: `git push origin feature/new-feature`
-5. Submit a Pull Request
-
-## 📄 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🆘 Support
-
-For issues and questions:
-
-- Create an issue in this repository
-- Check the documentation in individual service folders
-- Review the deployment guides in `deploy/`
-
----
-
-**Note:** This is a demo application. Ensure you have proper API keys configured for full functionality. Without a Gemini API key, the system will return helpful stubs showing the RAG pipeline structure.
