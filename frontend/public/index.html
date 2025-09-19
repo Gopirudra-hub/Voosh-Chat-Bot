@@ -1,0 +1,96 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Voosh RAG News Chatbot - Demo</title>
+    <style>
+      body { font-family: Arial, sans-serif; margin: 0; display:flex; height:100vh; }
+      .app { margin:auto; width:720px; }
+      .messages { height:60vh; border:1px solid #ddd; padding:12px; overflow:auto; background:#f9f9f9; }
+      .msg.user { text-align:right; color:#111; }
+      .msg.assistant { text-align:left; color:#004; }
+      .controls { margin-top:8px; display:flex; gap:8px; }
+      textarea { width:100%; height:80px; }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <h2>Voosh RAG News Chatbot — Demo</h2>
+      <div id="messages" class="messages"></div>
+      <div class="controls">
+        <textarea id="input" placeholder="Ask a question..."></textarea>
+      </div>
+      <div style="margin-top:8px;">
+        <button id="send">Send</button>
+        <button id="reset">Reset Session</button>
+        <span id="status" style="margin-left:12px;color:#666"></span>
+      </div>
+    </div>
+
+    <script>
+      const messagesEl = document.getElementById('messages');
+      const inputEl = document.getElementById('input');
+      const sendBtn = document.getElementById('send');
+      const resetBtn = document.getElementById('reset');
+      const statusEl = document.getElementById('status');
+
+      let sessionId = localStorage.getItem('sessionId') || null;
+      async function createSession() {
+        const r = await fetch('/session-proxy', { method:'POST' });
+        const j = await r.json();
+        sessionId = j.sessionId;
+        localStorage.setItem('sessionId', sessionId);
+        loadHistory();
+      }
+
+      async function loadHistory() {
+        statusEl.textContent = 'loading history...';
+        const r = await fetch(`/history-proxy/${sessionId}`);
+        const j = await r.json();
+        messagesEl.innerHTML = '';
+        j.history.forEach(h => appendMsg(h.role, h.text));
+        statusEl.textContent = '';
+      }
+
+      function appendMsg(role, text) {
+        const d = document.createElement('div');
+        d.className = 'msg ' + role;
+        d.textContent = (role==='user'?'You: ':'Bot: ') + text;
+        messagesEl.appendChild(d);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+      }
+
+      sendBtn.onclick = async () => {
+        const text = inputEl.value.trim();
+        if (!text) return;
+        appendMsg('user', text);
+        inputEl.value = '';
+        statusEl.textContent = 'thinking...';
+        const resp = await fetch('/chat-proxy', {
+          method:'POST', headers:{ 'Content-Type':'application/json' },
+          body: JSON.stringify({ sessionId, message: text })
+        });
+        const j = await resp.json();
+        appendMsg('assistant', j.answer || j.error || JSON.stringify(j));
+        statusEl.textContent = '';
+      };
+
+      resetBtn.onclick = async () => {
+        await fetch(`/session-proxy/${sessionId}/clear`, { method:'POST' });
+        localStorage.removeItem('sessionId');
+        sessionId = null;
+        messagesEl.innerHTML = '';
+        createSession();
+      };
+
+      // Proxy helpers (frontend served statically but proxies to backend at :8080)
+      // For local dev with docker-compose, backend is at http://localhost:8080. When deployed,
+      // you should set up actual proxy or change URLs in this file to the backend URL.
+      window.addEventListener('load', async () => {
+        if (!sessionId) await createSession();
+        else loadHistory();
+      });
+
+    </script>
+  </body>
+</html>

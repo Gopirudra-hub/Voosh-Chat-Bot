@@ -1,0 +1,25 @@
+# Railway Deployment Configuration
+
+name: voosh-newsbot-backend
+source: backend/
+
+build:
+  command: npm install
+  
+start:
+  command: npm start
+
+environment:
+  PORT: 8080
+  QDRANT_URL: ${{QDRANT_URL}}
+  QDRANT_API_KEY: ${{QDRANT_API_KEY}} 
+  QDRANT_COLLECTION: news_articles
+  REDIS_URL: ${{REDIS_URL}}
+  EMBED_SERVICE_URL: ${{EMBED_SERVICE_URL}}
+  GEMINI_API_KEY: ${{GEMINI_API_KEY}}
+
+health_check:
+  path: /
+  interval: 30s
+  timeout: 10s
+  retries: 3

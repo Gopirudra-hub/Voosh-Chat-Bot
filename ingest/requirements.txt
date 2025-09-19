@@ -1,0 +1,6 @@
+feedparser
+newspaper3k
+qdrant-client
+sentence-transformers
+requests
+tqdm
